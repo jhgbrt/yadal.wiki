@@ -19,7 +19,8 @@ using var db = new Db("Data Source=:memory:", SqliteFactory.Instance);
 db.Sql("CREATE TABLE Student (Id int, Name nvarchar(100))").AsNonQuery();
 
 // async NonQuery (INSERT)
-await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)").WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
+await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)")
+        .WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
 
 // sync enumeration, dynamic return 
 foreach (dynamic student in db.Sql("SELECT * FROM Student").AsEnumerable())
