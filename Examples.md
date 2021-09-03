@@ -1,15 +1,21 @@
-# Running an inline parametrized SQL statement
+### Instantiating a db connection from configuration (.Net Framework only)
 
-     using (var db = Db.FromConfig())
+    using (var db = new Db.FromConfig())
+    {
+    }
+
+### Running an inline parametrized SQL statement
+
+     using (var db = new Db(connectionString, SqlClientFactory.Instance))
      {
          var query = db.Sql("INSERT INTO Products (Name) VALUES (@Name)")
                        .WithParameters(new {Name = "Nikon D60"});
          var result = query.AsNonQuery();
      }
 
-# Querying a collection, projecting into an anonymous object
+### Querying a collection and projecting into an anonymous object
 
-     using (var db = Db.FromConfig())
+     using (var db = new Db(connectionString, SqlLiteFactory.Instance)) // uses SQLite
      {
          var query = db.Sql("SELECT Id, Name FROM Products WHERE Name LIKE @SearchString")
                        .WithParameters(new {SearchString = "Nikon%"});
@@ -19,6 +25,13 @@
 # Running a stored procedure
 
 Running a stored procedure is very similar to running an inline sql statement. One simply replaces the `.Sql()` call with `.StoredProcedure()`.
+
+     using (var db = new Db(connectionString, SqlClientFactory.Instance)) // uses SQLite
+     {
+         var query = db.StoredProcedure("MyStoredProcedure")
+                       .WithParameters(new {SearchString = "Nikon%"});
+         var list = query.AsEnumerable().Select(row => new {row.Id, row.Name}).ToList();
+     }
 
 # .Net Core
 
