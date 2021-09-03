@@ -11,29 +11,69 @@ Install packages
 ```
 using Microsoft.Data.Sqlite;
 using Net.Code.ADONet;
-using System;
+using Net.Code.ADONet.Extensions.Mapping;
 
+using Newtonsoft.Json;
+
+using System;
+using System.Linq;
+
+// instanatiate database connection for SqLite
 using var db = new Db("Data Source=:memory:", SqliteFactory.Instance);
 
-// synchronous NonQuery
-db.Sql("CREATE TABLE Student (Id int, Name nvarchar(100))").AsNonQuery();
+// non query, async
+await db.Sql("CREATE TABLE Student (Id int, Name nvarchar(100))").AsNonQueryAsync();
 
-// async NonQuery (INSERT)
-await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)")
-        .WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
+// non query, sync
+db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)").WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQuery();
 
-// sync enumeration, dynamic return 
-foreach (dynamic student in db.Sql("SELECT * FROM Student").AsEnumerable())
+// select, enumerate async
+await foreach (var student in db.Sql("SELECT * FROM Student")
+    .AsEnumerableAsync<Student>())
 {
     Console.WriteLine($"Id = {student.Id}; Name = {student.Name}");
 }
 
-// sync enumeration, strongly typed POCO 
-foreach (var student in db.Sql("SELECT * FROM Student").AsEnumerable<Student>())
+// insert POCO using default mapping conventions
+await db.InsertAsync(new[] 
+    {
+        new Student { Id = 2, Name = "Jane Doe" },
+        new Student { Id = 3, Name = "Mark Johnson" },
+        new Student { Id = 4, Name = "Frank Kennedy" }
+    });
+
+// scalar
+var count1 = db.Sql("SELECT COUNT(*) FROM STUDENT").AsScalar<int>();
+Console.WriteLine(count1);
+
+// scalar, async
+var count2 = await db.Sql("SELECT COUNT(*) FROM STUDENT").AsScalarAsync<int>();
+Console.WriteLine(count2);
+
+// select, dynamic, json serialization
+var list = await db.Sql("SELECT * FROM Student").AsEnumerableAsync().ToListAsync();
+Console.WriteLine(JsonConvert.SerializeObject(list));
+
+// async select with where clause, parametrized query
+await foreach (var student in db.Sql("SELECT Id, Name FROM Student WHERE Id >= @MinimumId")
+    .WithParameters(new { MinimumId = 2 })
+    .AsEnumerableAsync<Student>())
 {
     Console.WriteLine($"Id = {student.Id}; Name = {student.Name}");
 }
 
+// update
+db.Update(new[] { new Student { Id = 2, Name = "Jane Doh" } });
+
+// delete (Id = key, by convention)
+await db.DeleteAsync<Student>(new[] { new Student { Id = 1 } });
+
+// async query, using data reader
+await foreach (var student in db.Sql("SELECT * FROM Student")
+    .AsEnumerableAsync<Student>())
+{
+    Console.WriteLine($"Id = {student.Id}; Name = {student.Name}");
+}
 
 class Student
 {
@@ -53,12 +93,14 @@ class Student
 
 ## Querying a collection and projecting into an anonymous object
 
+```
 using (var db = new Db(connectionString, SqlLiteFactory.Instance)) // uses SQLite
 {
     var query = db.Sql("SELECT Id, Name FROM Products WHERE Name LIKE @SearchString")
                   .WithParameters(new {SearchString = "Nikon%"});
     var list = query.AsEnumerable().Select(row => new {row.Id, row.Name}).ToList();
 }
+```
 
 ## Async query collection, projecting to a strongly type object
 
