@@ -70,7 +70,8 @@ using System;
 using var db = new Db("Data Source=:memory:", SqliteFactory.Instance);
 
 await db.Sql("CREATE TABLE Student (Id int, Name nvarchar(100))").AsNonQueryAsync();
-await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)").WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
+await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)")
+        .WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
 
 await foreach (var student in db.Sql("SELECT * FROM Student")
     .AsEnumerableAsync<Student>())
@@ -110,7 +111,8 @@ using System.Linq;
 using var db = new Db("Data Source=:memory:", SqliteFactory.Instance);
 
 await db.Sql("CREATE TABLE Student (Id int, Name nvarchar(100))").AsNonQueryAsync();
-await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)").WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
+await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)")
+        .WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
 
 var list = await db.Sql("SELECT * FROM Student")
     .AsEnumerableAsync()
