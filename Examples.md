@@ -1,4 +1,47 @@
-### Running an inline parametrized SQL statement
+You can copy most examples verbatim in a .net 6 Console app (Program.cs). 
+
+Install packages 
+
+* Microsof.Data.Sqlite
+* Net.Code.ADONet 
+* System.Linq.Async (for some of the async examples)
+
+## Basic usage
+
+```
+using Microsoft.Data.Sqlite;
+using Net.Code.ADONet;
+using System;
+
+using var db = new Db("Data Source=:memory:", SqliteFactory.Instance);
+
+// synchronous NonQuery
+db.Sql("CREATE TABLE Student (Id int, Name nvarchar(100))").AsNonQuery();
+
+// async NonQuery (INSERT)
+await db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)").WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQueryAsync();
+
+// sync enumeration, dynamic return 
+foreach (dynamic student in db.Sql("SELECT * FROM Student").AsEnumerable())
+{
+    Console.WriteLine($"Id = {student.Id}; Name = {student.Name}");
+}
+
+// sync enumeration, strongly typed POCO 
+foreach (var student in db.Sql("SELECT * FROM Student").AsEnumerable<Student>())
+{
+    Console.WriteLine($"Id = {student.Id}; Name = {student.Name}");
+}
+
+
+class Student
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+}
+```
+
+## Running an inline parametrized SQL statement
 
      using (var db = new Db(connectionString, SqlClientFactory.Instance))
      {
@@ -7,7 +50,7 @@
          var result = query.AsNonQuery();
      }
 
-### Querying a collection and projecting into an anonymous object
+## Querying a collection and projecting into an anonymous object
 
 using (var db = new Db(connectionString, SqlLiteFactory.Instance)) // uses SQLite
 {
@@ -16,7 +59,7 @@ using (var db = new Db(connectionString, SqlLiteFactory.Instance)) // uses SQLit
     var list = query.AsEnumerable().Select(row => new {row.Id, row.Name}).ToList();
 }
 
-### Async query collection, projecting to a strongly type object
+## Async query collection, projecting to a strongly type object
 
 ```
 using Microsoft.Data.Sqlite;
@@ -41,7 +84,7 @@ class Student
 }
 ```
 
-### Running a stored procedure
+## Running a stored procedure
 
 Running a stored procedure is very similar to running an inline sql statement. One simply replaces the `.Sql()` call with `.StoredProcedure()`.
 
@@ -54,7 +97,7 @@ using (var db = new Db(connectionString, SqlClientFactory.Instance)) // SQLite d
 }
 ```
 
-### Async query using SqLite, serializing the result to JSON
+## Async query using SqLite, serializing the result to JSON
 
 ```
 using Microsoft.Data.Sqlite;
@@ -75,7 +118,7 @@ var list = await db.Sql("SELECT * FROM Student")
 Console.WriteLine(JsonConvert.SerializeObject(list));
 ```
 
-### .Net Core
+## .Net Core
 
 In .Net Core, instantiating a Db instance is typically done in a totally different way, mainly because there is no more machine-wide DbProviderFactory registration system. You could manually register your db provider factory, but the more idiomatic way would be to 
 instantiate the IDb interface through the DI system. See the samples for an example on how this can be done for the .Net Core Generic Host.
