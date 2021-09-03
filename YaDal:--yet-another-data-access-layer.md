@@ -16,7 +16,7 @@ A simple example says it all - I hope.
  
 In classic ADO.Net, we typically all write code like this:
 
-      string connectionString = ConfigurationManager.ConnectionStrings[0].ConnectionString; 
+      string connectionString = ConfigurationManager.ConnectionStrings[0].ConnectionString; // or get connectionString some other way 
       IDbConnection connection = new SqlConnection(connectionString);
       using (connection) 
       {
