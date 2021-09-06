@@ -25,7 +25,9 @@ using var db = new Db("Data Source=:memory:", SqliteFactory.Instance);
 await db.Sql("CREATE TABLE Student (Id int, Name nvarchar(100))").AsNonQueryAsync();
 
 // non query, sync
-db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)").WithParameters(new { Id = 1, Name = "John Doe"}).AsNonQuery();
+db.Sql("INSERT INTO Student (Id, Name) VALUES (@Id, @Name)")
+  .WithParameters(new { Id = 1, Name = "John Doe"})
+  .AsNonQuery();
 
 // select, enumerate async
 await foreach (var student in db.Sql("SELECT * FROM Student")
