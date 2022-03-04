@@ -16,11 +16,12 @@ A simple example says it all - I hope.
  
 In classic ADO.Net, we typically all write code like this:
 
-      string connectionString = ConfigurationManager.ConnectionStrings[0].ConnectionString; // or get connectionString some other way 
-      IDbConnection connection = new SqlConnection(connectionString);
+      using (var connection = SqlClientFactory.Instance.CreateConnection())
       using (connection) 
       {
-          IDbCommand cmd = new SqlCommand();
+          connection.ConnectionString = "[connectionstring goes here]";
+          connection.Open();
+          using var cmd = connection.CreateCommand();
           cmd.CommandType = CommandType.StoredProcedure;
           IDbParameter p;
           p = new SqlParameter("myParameter1", myValue1);
@@ -36,7 +37,7 @@ In classic ADO.Net, we typically all write code like this:
 
 With YaDal, the same code looks like this:
 
-      using (var db = new Db.FromConfig()) 
+      using (var db = new Db("[connectionstring goes here]", SqlClientFactory.Instance)) 
       {
          var sproc = db.StoredProcedure("MySproc")
            .WithParameter("myParameter1", myValue1)
@@ -45,5 +46,4 @@ With YaDal, the same code looks like this:
       }
 
 That's all there is to it really. There's some stuff to aid in mapping to objects, and doing some type conversions, but the API should be pretty self explanatory.
-
 
